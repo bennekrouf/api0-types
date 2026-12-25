@@ -93,9 +93,10 @@ pub struct Endpoint {
     /// `X-Tenant-Id` — travel with the call. `None` inherits the group's setting,
     /// and a group that says nothing means `true`.
     ///
-    /// Set it to `false` for anything pointed at a third-party API: those headers
-    /// identify the caller to a *first-party* backend and carry the internal
-    /// secret, which has no business reaching someone else's cloud.
+    /// Those headers carry the caller's email and workspace ids. Unstated on a
+    /// new endpoint, they are sent only to a first-party host; set `true` for
+    /// your own backend elsewhere that reads them, `false` to never send them.
+    /// Re-importing or editing a group keeps what the endpoint had.
     #[serde(default)]
     pub forward_identity: Option<bool>,
     /// The fields of a JSON answer worth handing to the AI, by key name, kept
@@ -122,7 +123,7 @@ pub struct ApiGroup {
     #[serde(default = "String::new")]
     pub tenant_id: String,
     /// Default `forward_identity` for the group's endpoints. An endpoint that
-    /// sets its own wins; `None` here means `true`, the historical behaviour.
+    /// sets its own wins; `None` here leaves the default: first-party hosts only.
     #[serde(default)]
     pub forward_identity: Option<bool>,
 }
